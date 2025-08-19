@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TimePro - Clock & Stopwatch</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -18,16 +17,14 @@
             --accent: #f97316;
         }
         
-        * 
-        {
+        * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             transition: all 0.3s ease;
         }
         
-        body 
-        {
+        body {
             font-family: 'Inter', sans-serif;
             background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
             color: var(--light);
@@ -39,8 +36,7 @@
             overflow-x: hidden;
         }
         
-        .app-container 
-        {
+        .app-container {
             width: 100%;
             max-width: 480px;
             background: rgba(30, 41, 59, 0.8);
@@ -52,8 +48,7 @@
                         inset 0 0 0 1px rgba(255, 255, 255, 0.05);
         }
         
-        .app-header 
-        {
+        .app-header {
             padding: 1.5rem;
             display: flex;
             justify-content: space-between;
@@ -61,8 +56,7 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
         
-        .app-title 
-        {
+        .app-title {
             font-size: 1.25rem;
             font-weight: 600;
             color: var(--light);
@@ -71,13 +65,11 @@
             gap: 0.5rem;
         }
         
-        .app-title i 
-        {
+        .app-title i {
             color: var(--primary);
         }
         
-        .tab-container 
-        {
+        .tab-container {
             display: flex;
             background: rgba(15, 23, 42, 0.5);
             border-radius: 16px;
@@ -85,8 +77,7 @@
             margin: 0 1.5rem;
         }
         
-        .tab 
-        {
+        .tab {
             flex: 1;
             text-align: center;
             padding: 0.75rem;
@@ -96,8 +87,7 @@
             opacity: 0.7;
         }
         
-        .tab.active 
-        {
+        .tab.active {
             background: var(--primary);
             opacity: 1;
             box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
@@ -432,7 +422,7 @@
         const notification = document.getElementById('notification');
         const notificationText = document.getElementById('notification-text');
         
-        
+        // Tab switching
         tabs.forEach(tab => {
             tab.addEventListener('click', () => {
                 const tabId = tab.getAttribute('data-tab');
@@ -447,73 +437,58 @@
             });
         });
         
-        
+        // Clock functionality
         function updateClock() {
             const now = new Date();
             
-        
+            // Update time
             const hours = now.getHours().toString().padStart(2, '0');
             const minutes = now.getMinutes().toString().padStart(2, '0');
             const seconds = now.getSeconds().toString().padStart(2, '0');
             clockTimeElement.textContent = `${hours}:${minutes}:${seconds}`;
             
-          
-            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            currentDateElement.textContent = now.toLocaleDateString('en-US', options);
+            // Update date
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            const day = days[now.getDay()];
+            const month = months[now.getMonth()];
+            const date = now.getDate();
+            const year = now.getFullYear();
+            
+            currentDateElement.textContent = `${day}, ${month} ${date}, ${year}`;
         }
         
-    
+        // Initialize clock and update every second
         updateClock();
         setInterval(updateClock, 1000);
         
         // Stopwatch functionality
-        let stopwatchInterval;
+        let stopwatchInterval = null;
         let isRunning = false;
         let startTime = 0;
         let elapsedTime = 0;
         let lapCount = 1;
         
-        // stopwatch data from localStorage
-        const savedStopwatchData = localStorage.getItem('stopwatchData');
-        if (savedStopwatchData) {
-            const data = JSON.parse(savedStopwatchData);
-            elapsedTime = data.elapsedTime;
-            lapCount = data.lapCount;
-            
-            if (data.isRunning) {
-                startTime = Date.now() - elapsedTime;
-                startStopwatch();
-            } else {
-                stopwatchTimeElement.textContent = formatTime(elapsedTime);
-            }
-            
-            // Load lap times
-            if (data.lapTimes && data.lapTimes.length > 0) {
-                data.lapTimes.forEach(lapTime => {
-                    addLapItem(lapTime.lapNumber, lapTime.time);
-                });
-            }
-        }
-        
-        function formatTime(ms) {
-            const totalSeconds = Math.floor(ms / 1000);
+        // Format time for display
+        function formatTime(milliseconds) {
+            const totalSeconds = Math.floor(milliseconds / 1000);
             const hours = Math.floor(totalSeconds / 3600);
             const minutes = Math.floor((totalSeconds % 3600) / 60);
             const seconds = totalSeconds % 60;
-            const milliseconds = Math.floor((ms % 1000) / 10);
+            const ms = Math.floor((milliseconds % 1000) / 10);
             
-            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(2, '0')}`;
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${ms.toString().padStart(2, '0')}`;
         }
         
+        // Update the stopwatch display
         function updateStopwatch() {
             const currentTime = Date.now();
             elapsedTime = currentTime - startTime;
             stopwatchTimeElement.textContent = formatTime(elapsedTime);
-            
-            // Save to localStorage
-            saveStopwatchData();
         }
         
+        // Start the stopwatch
         function startStopwatch() {
             if (!isRunning) {
                 isRunning = true;
@@ -529,6 +504,7 @@
             }
         }
         
+        // Pause the stopwatch
         function pauseStopwatch() {
             if (isRunning) {
                 isRunning = false;
@@ -537,12 +513,10 @@
                 startBtn.classList.remove('btn-accent');
                 startBtn.classList.add('btn-primary');
                 showNotification('Stopwatch paused');
-                
-                // Save to localStorage
-                saveStopwatchData();
             }
         }
         
+        // Reset the stopwatch
         function resetStopwatch() {
             isRunning = false;
             clearInterval(stopwatchInterval);
@@ -557,50 +531,21 @@
             lapItemsElement.innerHTML = '';
             lapCount = 1;
             showNotification('Stopwatch reset');
-            
-            // Save to localStorage
-            saveStopwatchData();
         }
         
-        function addLapItem(lapNumber, time) {
-            const lapItem = document.createElement('div');
-            lapItem.className = 'lap-item';
-            lapItem.innerHTML = `
-                <span>Lap ${lapNumber}</span>
-                <span>${time}</span>
-            `;
-            lapItemsElement.prepend(lapItem);
-        }
-        
+        // Record a lap time
         function recordLap() {
             if (isRunning) {
-                addLapItem(lapCount, formatTime(elapsedTime));
+                const lapItem = document.createElement('div');
+                lapItem.className = 'lap-item';
+                lapItem.innerHTML = `
+                    <span>Lap ${lapCount}</span>
+                    <span>${formatTime(elapsedTime)}</span>
+                `;
+                lapItemsElement.prepend(lapItem);
                 lapCount++;
                 showNotification('Lap recorded');
-                
-                // Save to localStorage
-                saveStopwatchData();
             }
-        }
-        
-        function saveStopwatchData() {
-            const lapTimes = [];
-            const lapItems = lapItemsElement.querySelectorAll('.lap-item');
-            
-            lapItems.forEach(item => {
-                const lapNumber = item.querySelector('span:first-child').textContent.replace('Lap ', '');
-                const time = item.querySelector('span:last-child').textContent;
-                lapTimes.push({ lapNumber: parseInt(lapNumber), time });
-            });
-            
-            const stopwatchData = {
-                isRunning,
-                elapsedTime,
-                lapCount,
-                lapTimes
-            };
-            
-            localStorage.setItem('stopwatchData', JSON.stringify(stopwatchData));
         }
         
         // Event listeners for stopwatch
@@ -608,7 +553,7 @@
         resetBtn.addEventListener('click', resetStopwatch);
         lapBtn.addEventListener('click', recordLap);
         
-        // Quotes 
+        // Quotes functionality
         const quotes = [
             { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
             { text: "Life is what happens when you're busy making other plans.", author: "John Lennon" },
@@ -622,35 +567,23 @@
             { text: "In the end, it's not the years in your life that count. It's the life in your years.", author: "Abraham Lincoln" }
         ];
         
-        // quote from localStorage
-        const savedQuote = localStorage.getItem('currentQuote');
-        if (savedQuote) {
-            const quoteData = JSON.parse(savedQuote);
-            displayQuote(quoteData.text, quoteData.author);
-        } else {
-            // Show a random quote 
-            showRandomQuote();
-        }
-        
+        // Show a random quote
         function showRandomQuote() {
             const randomIndex = Math.floor(Math.random() * quotes.length);
             const randomQuote = quotes[randomIndex];
             
-            displayQuote(randomQuote.text, randomQuote.author);
+            quoteTextElement.textContent = `"${randomQuote.text}"`;
+            quoteAuthorElement.textContent = `- ${randomQuote.author}`;
             
-            // Save to localStorage
-            localStorage.setItem('currentQuote', JSON.stringify(randomQuote));
+            // Also update the clock panel quote
+            clockQuoteElement.textContent = `"${randomQuote.text}"`;
+            clockQuoteAuthorElement.textContent = `- ${randomQuote.author}`;
         }
         
-        function displayQuote(text, author) {
-            quoteTextElement.textContent = `"${text}"`;
-            quoteAuthorElement.textContent = `- ${author}`;
-            
-            // Also update  clock  quote
-            clockQuoteElement.textContent = `"${text}"`;
-            clockQuoteAuthorElement.textContent = `- ${author}`;
-        }
+        // Show initial quote
+        showRandomQuote();
         
+        // Event listener for new quote button
         newQuoteBtn.addEventListener('click', showRandomQuote);
         
         // Notification function
@@ -663,9 +596,8 @@
             }, 2000);
         }
         
-    
+        // Simulated location detection
         function detectLocation() {
-            
             const locations = ['London, UK', 'New York, USA', 'Tokyo, Japan', 'Paris, France', 'Sydney, Australia'];
             const randomLocation = locations[Math.floor(Math.random() * locations.length)];
             document.getElementById('location').textContent = randomLocation;
