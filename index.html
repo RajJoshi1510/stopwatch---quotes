@@ -437,7 +437,7 @@
             });
         });
         
-        // Clock functionality
+        // Clock functions
         function updateClock() {
             const now = new Date();
             
@@ -575,7 +575,7 @@
             quoteTextElement.textContent = `"${randomQuote.text}"`;
             quoteAuthorElement.textContent = `- ${randomQuote.author}`;
             
-            // Also update the clock panel quote
+            //update clock panel quote
             clockQuoteElement.textContent = `"${randomQuote.text}"`;
             clockQuoteAuthorElement.textContent = `- ${randomQuote.author}`;
         }
@@ -595,8 +595,8 @@
                 notification.classList.remove('show');
             }, 2000);
         }
-        
-        // Simulated location detection
+    
+        // location detection
         function detectLocation() {
             const locations = ['London, UK', 'New York, USA', 'Tokyo, Japan', 'Paris, France', 'Sydney, Australia'];
             const randomLocation = locations[Math.floor(Math.random() * locations.length)];
