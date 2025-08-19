@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimePro - Clock & Stopwatch</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --accent: #f97316;
+        }
+        
+        * 
+        {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+        
+        body 
+        {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+        
+        .app-container 
+        {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 
+                        0 0 0 1px rgba(255, 255, 255, 0.05),
+                        inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+        
+        .app-header 
+        {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .app-title 
+        {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .app-title i 
+        {
+            color: var(--primary);
+        }
+        
+        .tab-container 
+        {
+            display: flex;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 16px;
+            padding: 0.25rem;
+            margin: 0 1.5rem;
+        }
+        
+        .tab 
+        {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+        
+        .tab.active 
+        {
+            background: var(--primary);
+            opacity: 1;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        
+        .content-area {
+            padding: 1.5rem;
+        }
+        
+        .content-panel {
+            display: none;
+        }
+        
+        .content-panel.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .clock-display {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .time {
+            font-family: 'Orbitron', monospace;
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--light);
+            text-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+        
+        .date {
+            font-size: 1rem;
+            color: #94a3b8;
+            margin-bottom: 0.25rem;
+        }
+        
+        .location {
+            font-size: 0.9rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+        
+        .stopwatch-display {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .stopwatch-time {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--light);
+            text-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+            margin-bottom: 1.5rem;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .btn {
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-accent:hover {
+            background: #ea580c;
+        }
+        
+        .lap-times {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 16px;
+            padding: 1rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .lap-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            color: #94a3b8;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .lap-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .lap-item:last-child {
+            border-bottom: none;
+        }
+        
+        .quote-container {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .quote-text {
+            font-style: italic;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            color: #e2e8f0;
+        }
+        
+        .quote-author {
+            text-align: right;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+        
+        .quote-controls {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            visibility: visible;
+            animation: slideDown 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translate(-50%, -20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        
+        @media (max-width: 480px) {
+            .time {
+                font-size: 2.75rem;
+            }
+            
+            .stopwatch-time {
+                font-size: 2.5rem;
+            }
+            
+            .btn {
+                padding: 0.875rem 1.25rem;
+            }
+            
+            .controls {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+                margin-bottom: 1.5rem;
+                justify-content: space-around;
+                padding: 0 0.5rem;
+                margin-left: -0.5rem;
+                margin-right: -0.5rem;
+            }
+            
+            .btn {
+                flex: 1;
+                min-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="app-header">
+            <h1 class="app-title"><i class="fas fa-clock"></i> TimePro</h1>
+            <div class="settings-btn">
+                <i class="fas fa-cog"></i>
+            </div>
+        </div>
+        
+        <div class="tab-container">
+            <div class="tab active" data-tab="clock">
+                <i class="fas fa-clock"></i> Clock
+            </div>
+            <div class="tab" data-tab="stopwatch">
+                <i class="fas fa-stopwatch"></i> Stopwatch
+            </div>
+            <div class="tab" data-tab="quotes">
+                <i class="fas fa-quote-right"></i> Quotes
+            </div>
+        </div>
+        
+        <div class="content-area">
+            <!-- Clock Panel -->
+            <div class="content-panel active" id="clock-panel">
+                <div class="clock-display">
+                    <div class="time" id="clock-time">00:00:00</div>
+                    <div class="date" id="current-date">tuesday, August 19, 2025</div>
+                    <div class="location">
+                        <i class="fas fa-location-dot"></i>
+                        <span id="location">Gujarat, India</span>
+                    </div>
+                </div>
+                
+                <div class="quote-container">
+                    <p class="quote-text" id="clock-quote">Time is the most valuable thing a man can spend.</p>
+                    <p class="quote-author" id="clock-quote-author">- Theophrastus</p>
+                </div>
+            </div>
+            
+            <!-- Stopwatch Panel -->
+            <div class="content-panel" id="stopwatch-panel">
+                <div class="stopwatch-display">
+                    <div class="stopwatch-time" id="stopwatch-time">00:00:00</div>
+                    
+                    <div class="controls">
+                        <button class="btn btn-primary" id="start-btn">
+                            <i class="fas fa-play"></i> Start
+                        </button>
+                        <button class="btn btn-secondary" id="lap-btn" disabled>
+                            <i class="fas fa-flag"></i> Lap
+                        </button>
+                        <button class="btn btn-accent" id="reset-btn">
+                            <i class="fas fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                    
+                    <div class="lap-times" id="lap-times">
+                        <div class="lap-header">
+                            <span>Lap</span>
+                            <span>Time</span>
+                        </div>
+                        <div class="lap-items" id="lap-items"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quotes Panel -->
+            <div class="content-panel" id="quotes-panel">
+                <div class="quote-container">
+                    <p class="quote-text" id="quote-text">The only way to do great work is to love what you do.</p>
+                    <p class="quote-author" id="quote-author">- Steve Jobs</p>
+                    
+                    <div class="quote-controls">
+                        <button class="btn btn-primary" id="new-quote-btn">
+                            <i class="fas fa-refresh"></i> New Quote
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        <span id="notification-text"></span>
+    </div>
+
+    <script>
+        // DOM Elements
+        const clockTimeElement = document.getElementById('clock-time');
+        const currentDateElement = document.getElementById('current-date');
+        const stopwatchTimeElement = document.getElementById('stopwatch-time');
+        const startBtn = document.getElementById('start-btn');
+        const lapBtn = document.getElementById('lap-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const lapItemsElement = document.getElementById('lap-items');
+        const newQuoteBtn = document.getElementById('new-quote-btn');
+        const quoteTextElement = document.getElementById('quote-text');
+        const quoteAuthorElement = document.getElementById('quote-author');
+        const clockQuoteElement = document.getElementById('clock-quote');
+        const clockQuoteAuthorElement = document.getElementById('clock-quote-author');
+        const tabs = document.querySelectorAll('.tab');
+        const panels = document.querySelectorAll('.content-panel');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notification-text');
+        
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show corresponding panel
+                panels.forEach(panel => panel.classList.remove('active'));
+                document.getElementById(`${tabId}-panel`).classList.add('active');
+            });
+        });
+        
+        
+        function updateClock() {
+            const now = new Date();
+            
+        
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            clockTimeElement.textContent = `${hours}:${minutes}:${seconds}`;
+            
+          
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            currentDateElement.textContent = now.toLocaleDateString('en-US', options);
+        }
+        
+    
+        updateClock();
+        setInterval(updateClock, 1000);
+        
+        // Stopwatch functionality
+        let stopwatchInterval;
+        let isRunning = false;
+        let startTime = 0;
+        let elapsedTime = 0;
+        let lapCount = 1;
+        
+        // stopwatch data from localStorage
+        const savedStopwatchData = localStorage.getItem('stopwatchData');
+        if (savedStopwatchData) {
+            const data = JSON.parse(savedStopwatchData);
+            elapsedTime = data.elapsedTime;
+            lapCount = data.lapCount;
+            
+            if (data.isRunning) {
+                startTime = Date.now() - elapsedTime;
+                startStopwatch();
+            } else {
+                stopwatchTimeElement.textContent = formatTime(elapsedTime);
+            }
+            
+            // Load lap times
+            if (data.lapTimes && data.lapTimes.length > 0) {
+                data.lapTimes.forEach(lapTime => {
+                    addLapItem(lapTime.lapNumber, lapTime.time);
+                });
+            }
+        }
+        
+        function formatTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            const milliseconds = Math.floor((ms % 1000) / 10);
+            
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(2, '0')}`;
+        }
+        
+        function updateStopwatch() {
+            const currentTime = Date.now();
+            elapsedTime = currentTime - startTime;
+            stopwatchTimeElement.textContent = formatTime(elapsedTime);
+            
+            // Save to localStorage
+            saveStopwatchData();
+        }
+        
+        function startStopwatch() {
+            if (!isRunning) {
+                isRunning = true;
+                startTime = Date.now() - elapsedTime;
+                stopwatchInterval = setInterval(updateStopwatch, 10);
+                startBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+                startBtn.classList.remove('btn-primary');
+                startBtn.classList.add('btn-accent');
+                lapBtn.disabled = false;
+                showNotification('Stopwatch started');
+            } else {
+                pauseStopwatch();
+            }
+        }
+        
+        function pauseStopwatch() {
+            if (isRunning) {
+                isRunning = false;
+                clearInterval(stopwatchInterval);
+                startBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
+                startBtn.classList.remove('btn-accent');
+                startBtn.classList.add('btn-primary');
+                showNotification('Stopwatch paused');
+                
+                // Save to localStorage
+                saveStopwatchData();
+            }
+        }
+        
+        function resetStopwatch() {
+            isRunning = false;
+            clearInterval(stopwatchInterval);
+            elapsedTime = 0;
+            stopwatchTimeElement.textContent = '00:00:00';
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Start';
+            startBtn.classList.remove('btn-accent');
+            startBtn.classList.add('btn-primary');
+            lapBtn.disabled = true;
+            
+            // Clear lap times
+            lapItemsElement.innerHTML = '';
+            lapCount = 1;
+            showNotification('Stopwatch reset');
+            
+            // Save to localStorage
+            saveStopwatchData();
+        }
+        
+        function addLapItem(lapNumber, time) {
+            const lapItem = document.createElement('div');
+            lapItem.className = 'lap-item';
+            lapItem.innerHTML = `
+                <span>Lap ${lapNumber}</span>
+                <span>${time}</span>
+            `;
+            lapItemsElement.prepend(lapItem);
+        }
+        
+        function recordLap() {
+            if (isRunning) {
+                addLapItem(lapCount, formatTime(elapsedTime));
+                lapCount++;
+                showNotification('Lap recorded');
+                
+                // Save to localStorage
+                saveStopwatchData();
+            }
+        }
+        
+        function saveStopwatchData() {
+            const lapTimes = [];
+            const lapItems = lapItemsElement.querySelectorAll('.lap-item');
+            
+            lapItems.forEach(item => {
+                const lapNumber = item.querySelector('span:first-child').textContent.replace('Lap ', '');
+                const time = item.querySelector('span:last-child').textContent;
+                lapTimes.push({ lapNumber: parseInt(lapNumber), time });
+            });
+            
+            const stopwatchData = {
+                isRunning,
+                elapsedTime,
+                lapCount,
+                lapTimes
+            };
+            
+            localStorage.setItem('stopwatchData', JSON.stringify(stopwatchData));
+        }
+        
+        // Event listeners for stopwatch
+        startBtn.addEventListener('click', startStopwatch);
+        resetBtn.addEventListener('click', resetStopwatch);
+        lapBtn.addEventListener('click', recordLap);
+        
+        // Quotes 
+        const quotes = [
+            { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+            { text: "Life is what happens when you're busy making other plans.", author: "John Lennon" },
+            { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+            { text: "Whoever is happy will make others happy too.", author: "Anne Frank" },
+            { text: "It is during our darkest moments that we must focus to see the light.", author: "Aristotle" },
+            { text: "Be yourself; everyone else is already taken.", author: "Oscar Wilde" },
+            { text: "Do not go where the path may lead, go instead where there is no path and leave a trail.", author: "Ralph Waldo Emerson" },
+            { text: "You will face many defeats in life, but never let yourself be defeated.", author: "Maya Angelou" },
+            { text: "The greatest glory in living lies not in never falling, but in rising every time we fall.", author: "Nelson Mandela" },
+            { text: "In the end, it's not the years in your life that count. It's the life in your years.", author: "Abraham Lincoln" }
+        ];
+        
+        // quote from localStorage
+        const savedQuote = localStorage.getItem('currentQuote');
+        if (savedQuote) {
+            const quoteData = JSON.parse(savedQuote);
+            displayQuote(quoteData.text, quoteData.author);
+        } else {
+            // Show a random quote 
+            showRandomQuote();
+        }
+        
+        function showRandomQuote() {
+            const randomIndex = Math.floor(Math.random() * quotes.length);
+            const randomQuote = quotes[randomIndex];
+            
+            displayQuote(randomQuote.text, randomQuote.author);
+            
+            // Save to localStorage
+            localStorage.setItem('currentQuote', JSON.stringify(randomQuote));
+        }
+        
+        function displayQuote(text, author) {
+            quoteTextElement.textContent = `"${text}"`;
+            quoteAuthorElement.textContent = `- ${author}`;
+            
+            // Also update  clock  quote
+            clockQuoteElement.textContent = `"${text}"`;
+            clockQuoteAuthorElement.textContent = `- ${author}`;
+        }
+        
+        newQuoteBtn.addEventListener('click', showRandomQuote);
+        
+        // Notification function
+        function showNotification(message) {
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+        
+    
+        function detectLocation() {
+            
+            const locations = ['London, UK', 'New York, USA', 'Tokyo, Japan', 'Paris, France', 'Sydney, Australia'];
+            const randomLocation = locations[Math.floor(Math.random() * locations.length)];
+            document.getElementById('location').textContent = randomLocation;
+        }
+        
+        detectLocation();
+    </script>
+</body>
+</html>
